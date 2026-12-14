@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Sòl — Catàleg de desitjos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+/* ───────── Tokens ───────── */
+:root{
+  color-scheme: light dark;
+  --bone:   light-dark(#f2f0eb, #141311);
+  --stone:  light-dark(#e3dfd7, #24221f);
+  --ink:    light-dark(#1b1a18, #ecebe6);
+  --mute:   light-dark(#67635b, #a5a198);
+  --line:   light-dark(rgb(27 26 24 / .16), rgb(236 235 230 / .16));
+  --accent: light-dark(#7a2e22, #c0604e);   /* granate (més clar de nit per contrast) */
+  --band:   light-dark(#1b1a18, #0a0a09);
+  --band-ink: #f2f0eb;
+  --stage-ink: #1b1a18;                      /* text sobre els panells de producte */
+  --ease: cubic-bezier(.2,.8,.2,1);
+  --pad: clamp(16px, 3.2vw, 44px);
+  --h: 60px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bone);color:var(--ink);
+  font-family:"Archivo",system-ui,sans-serif;font-size:15px;line-height:1.5;
+  font-stretch:100%;font-weight:400;font-variant-numeric:tabular-nums;
+  overflow-x:clip;-webkit-font-smoothing:antialiased;
+}
+@media (min-width:900px){body{font-size:16px}}
+img{display:block;max-width:100%}
+button,select{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.d{font-stretch:62%;font-weight:800;line-height:.84;text-transform:uppercase;letter-spacing:-.005em}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.stage{background:light-dark(var(--t,#e3dfd7), color-mix(in oklab, var(--t,#e3dfd7) 76%, #1b1a18));color:var(--stage-ink)}
+.prod{object-fit:contain;filter:drop-shadow(0 16px 22px rgb(27 26 24 / .14))}
+
+/* Botons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:2px;
+  border:1px solid var(--ink);text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.02em;cursor:pointer;
+  transition:transform .3s var(--ease),opacity .3s var(--ease);background:transparent;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-solid{background:var(--ink);color:var(--bone)}
+.btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
+.btn svg{width:14px;height:14px}
+
+.skip{position:fixed;left:12px;top:-60px;z-index:300;background:var(--ink);color:var(--bone);padding:12px 16px;border-radius:2px}
+.skip:focus{top:12px}
+
+/* ───────── 1. Capçalera ───────── */
+.hdr{position:fixed;inset:0 0 auto;height:var(--h);z-index:50;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  padding:0 var(--pad);background:var(--bone);border-bottom:1px solid var(--line)}
+.hdr nav{display:flex;gap:4px}
+.hdr nav a,.hdr-count{display:inline-flex;align-items:center;min-height:44px;padding:0 8px;text-decoration:none;font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.hdr nav a:first-child{padding-left:0}
+.logo{font-size:30px;text-decoration:none;font-stretch:62%;font-weight:800;line-height:1;letter-spacing:.02em}
+.hdr-r{display:flex;justify-content:flex-end;align-items:center;gap:18px}
+.hdr-total{font-size:13px;color:var(--mute)}
+.hdr-count{padding-right:0}
+@media (max-width:759px){.hdr nav,.hdr-total{display:none}.hdr{grid-template-columns:44px 1fr auto}.logo{grid-column:2;justify-self:center}}
+
+/* ───────── 2. Hero ───────── */
+.hero{position:relative;min-height:100svh;padding:calc(var(--h) + 20px) var(--pad) 18px;display:grid;
+  grid-template-columns:1fr;grid-template-rows:auto minmax(36svh,1fr) auto auto;column-gap:24px}
+.hero-info{grid-row:1;z-index:3;display:flex;flex-direction:column;gap:14px;max-width:380px}
+.hero-idx{font-size:12px;letter-spacing:.08em}
+.hero-name{margin:0;font-size:clamp(34px,4.4vw,60px)}
+.hero-lead{margin:0;color:var(--mute);max-width:30ch}
+.hero-price{font-size:22px;font-weight:600}
+.hero-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.hero-media{grid-row:2/4;grid-column:1;position:relative;z-index:2;min-height:0;cursor:pointer;padding:0;border:0;background:none}
+.hero-media img{position:absolute;inset:4% 0 7% 0;width:100%;height:89%;object-position:50% 100%;opacity:0;transform:translateY(18px);
+  transition:opacity .8s var(--ease) .35s,transform .8s var(--ease) .35s}
+.ready .hero-media img{opacity:1;transform:none}
+.hero-word{grid-row:3;grid-column:1/-1;z-index:1;overflow:hidden;white-space:nowrap;padding-top:.06em;margin:0;line-height:.84}
+.hero-word>span{display:inline-block}
+.hero-word i{display:inline-block;font-style:normal;transform:translateY(105%);transition:transform .8s var(--ease);transition-delay:calc(var(--i) * 55ms)}
+.ready .hero-word i{transform:none}
+.hero-specs{grid-row:4;z-index:3;margin-top:18px}
+.spec{width:100%;border-collapse:collapse;font-size:13px}
+.spec th,.spec td{padding:9px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+.spec th{color:var(--mute);padding-right:16px;width:44%}
+.spec tr:last-child th,.spec tr:last-child td{border-bottom:1px solid var(--line)}
+@media (min-width:900px){
+  .hero{grid-template-columns:minmax(260px,1fr) minmax(0,1.35fr) minmax(240px,1fr);grid-template-rows:1fr auto}
+  .hero-info{grid-row:1;grid-column:1;align-self:center}
+  .hero-media{grid-row:1/3;grid-column:2}
+  .hero-word{grid-row:2}
+  .hero-specs{grid-row:1;grid-column:3;align-self:center;margin:0;justify-self:end;width:100%;max-width:320px}
+}
+
+/* ───────── 3. Destacats (scroll horitzontal) ───────── */
+.hs{position:relative}
+.hs-sticky{position:sticky;top:0;height:100svh;overflow:hidden;padding-top:var(--h)}
+.hs-track{display:flex;gap:14px;height:100%;width:max-content;padding:20px var(--pad) 34px;will-change:transform}
+.pn{position:relative;flex:none;width:min(84vw,560px);height:100%;border:0;border-radius:2px;padding:18px;cursor:pointer;
+  display:grid;grid-template-rows:auto 1fr auto;text-align:left;overflow:hidden;container-type:inline-size}
+@media (min-width:900px){.pn{width:max(40vw,520px)}}
+.pn-intro{width:min(92vw,820px);background:var(--stone);color:var(--ink);cursor:default;align-content:space-between}
+.pn-intro>div{align-self:end;grid-row:3}
+.pn-intro h2{margin:0 0 14px;font-size:calc(100cqw / 4.3)}
+.pn-intro p{margin:0;max-width:34ch;color:var(--mute)}
+.pn-top,.pn-bot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.pn-num{font-size:13px;letter-spacing:.08em}
+.pn-cat{font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+.pn-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;
+  font-size:calc(100cqw / (var(--len) * .5));opacity:.13;pointer-events:none}
+.pn-img{position:relative;z-index:1;min-height:0;display:grid;place-items:center;padding:4% 8%;will-change:transform}
+.pn-img img{width:100%;height:100%;max-height:100%}
+.pn-name{font-size:15px;line-height:1.25;max-width:24ch}
+.pn-name small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.pn-price{font-size:clamp(34px,6cqw,64px);white-space:nowrap}
+.pn:active{transform:scale(.99)}
+.hs-bar{position:absolute;left:var(--pad);right:var(--pad);bottom:16px;height:1px;background:var(--line)}
+.hs-bar i{position:absolute;inset:0;background:var(--ink);transform:scaleX(0);transform-origin:left}
+
+/* ───────── 4. Col·lecció ───────── */
+.col{padding:clamp(72px,10vw,140px) var(--pad) clamp(64px,8vw,120px)}
+.col-title{margin:0 0 28px;font-size:clamp(68px,16vw,240px)}
+.col-title sup{font-size:.22em;vertical-align:top;position:relative;top:.2em;margin-left:.08em;font-stretch:100%;font-weight:500}
+.col-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px 24px;border-bottom:1px solid var(--line);margin-bottom:28px}
+.tabs{position:relative;display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.tab{position:relative;min-height:44px;padding:0;border:0;background:none;cursor:pointer;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.tab[aria-pressed="true"]{color:var(--ink)}
+.tab sup{font-size:10px;margin-left:2px}
+.tab-ind{position:absolute;left:0;bottom:0;width:1px;height:2px;background:var(--ink);transform-origin:left;transition:transform .5s var(--ease)}
+.sort{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);padding-bottom:4px}
+.sort select{min-height:44px;border:1px solid var(--line);border-radius:2px;background:var(--bone);padding:0 12px;color:var(--ink);cursor:pointer}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+@media (min-width:900px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 20px}}
+.card{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease) var(--d,0ms),transform .7s var(--ease) var(--d,0ms)}
+.card.in{opacity:1;transform:none}
+.card-btn{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer}
+.card-media{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;border-radius:2px}
+.card-media img{position:absolute;inset:9%;width:82%;height:82%;transition:transform .7s var(--ease)}
+.card-bar{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;background:var(--ink);color:var(--bone);font-size:13px;letter-spacing:.04em;
+  transform:translateY(101%);transition:transform .5s var(--ease)}
+@media (hover:hover){.card-btn:hover .card-media img{transform:scale(1.05)}.card-btn:hover .card-bar{transform:none}}
+.card-btn:focus-visible .card-bar{transform:none}
+.card-btn:active .card-media{transform:scale(.985);transition:transform .3s var(--ease)}
+.tag{position:absolute;left:10px;top:10px;max-width:calc(100% - 20px);padding:5px 8px;background:var(--accent);color:#f2f0eb;font-size:11px;letter-spacing:.04em;line-height:1.25;border-radius:2px}
+.card-meta{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding-top:12px}
+.card-name{font-size:14px;line-height:1.3}
+.card-brand{grid-row:2;font-size:12px;color:var(--mute);letter-spacing:.06em;text-transform:uppercase}
+.card-price{grid-row:1;grid-column:2;font-size:14px;white-space:nowrap}
+@media (max-width:599px){.card-meta{grid-template-columns:1fr}.card-price{grid-row:3;grid-column:1}}
+
+/* ───────── 5. Resum ───────── */
+.sum{background:var(--band);color:var(--band-ink);padding:clamp(72px,10vw,140px) var(--pad)}
+.sum .eyebrow{color:rgb(242 240 235 / .6)}
+.figs{display:grid;grid-template-columns:1fr;border-top:1px solid rgb(242 240 235 / .2)}
+@media (min-width:900px){.figs{grid-template-columns:repeat(3,1fr)}}
+.fig{padding:24px 0 32px;border-bottom:1px solid rgb(242 240 235 / .2)}
+@media (min-width:900px){.fig{border-bottom:0;padding:28px 24px 40px 0}.fig+.fig{border-left:1px solid rgb(242 240 235 / .2);padding-left:24px}}
+.fig b{display:block;font-size:clamp(64px,9vw,148px);margin:14px 0 12px;white-space:nowrap}
+.fig p{margin:0;color:rgb(242 240 235 / .72);font-size:14px}
+.euro{margin-top:clamp(56px,8vw,110px)}
+.euro h2{margin:0 0 24px;font-size:clamp(44px,7vw,96px)}
+.bars{list-style:none;margin:0;padding:0}
+.bars li{display:grid;grid-template-columns:1fr auto;gap:8px 16px;padding:14px 0;border-top:1px solid rgb(242 240 235 / .2);font-size:14px}
+@media (min-width:900px){.bars li{grid-template-columns:minmax(220px,1.1fr) 2fr 170px;align-items:center}}
+.bars .tr{grid-column:1/-1;height:10px;position:relative}
+@media (min-width:900px){.bars .tr{grid-column:auto;grid-row:1;grid-column:2}}
+.bars .fill{position:absolute;inset:0;background:rgb(242 240 235 / .82);transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) var(--d,0ms)}
+.bars .max .fill{background:var(--accent)}
+.bars.in .fill{transform:scaleX(var(--s))}
+.bars .v{text-align:right;white-space:nowrap}
+.bars .v small{color:rgb(242 240 235 / .6);margin-left:8px}
+
+/* ───────── 6. Peu ───────── */
+.ftr{padding:64px var(--pad) 0;overflow:hidden;border-top:1px solid var(--line)}
+.fcols{display:grid;grid-template-columns:repeat(2,1fr);gap:32px 20px}
+@media (min-width:900px){.fcols{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+.fcols h3{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:500}
+.fcols ul{list-style:none;margin:0;padding:0}
+.fcols li a,.fcols li button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;cursor:pointer;text-decoration:none;font-size:14px}
+.fcols p{margin:0;font-size:14px;max-width:34ch}
+.fword{margin:48px 0 0;text-align:center;line-height:.84;transform:translateY(22%);white-space:nowrap;padding-top:.12em}
+.fword>span{display:inline-block;font-size:30vw}
+.fword-wrap{overflow:hidden}
+
+/* ───────── 7. Fitxa ───────── */
+.ficha{position:fixed;inset:0;z-index:100}
+.ficha[hidden]{display:none}
+.f-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.f-stage{position:relative;height:56svh;overflow:hidden;color:var(--stage-ink);touch-action:pan-y}
+.f-bg{position:absolute;inset:0;opacity:0;container-type:inline-size}
+.f-bg.on{opacity:1}
+.f-word{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;white-space:nowrap;
+  font-size:calc(100cqw / (var(--len,6) * .5));opacity:.12}
+.f-imgbox{position:absolute;inset:56px 10% 64px}
+.f-img{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.f-img.on{opacity:1}
+.f-nav{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;align-items:center;gap:6px;z-index:3}
+.f-nav button{width:48px;height:48px;border:1px solid rgb(27 26 24 / .3);border-radius:2px;background:transparent;color:var(--stage-ink);cursor:pointer;display:grid;place-items:center;transition:transform .3s var(--ease)}
+.f-nav button:active{transform:scale(.97)}
+.f-nav svg{width:16px;height:16px}
+.f-count{min-width:72px;text-align:center;font-size:13px;letter-spacing:.06em}
+.f-close{position:absolute;top:10px;right:10px;z-index:5;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:2px;background:var(--bone);cursor:pointer;
+  font-size:13px;letter-spacing:.04em;display:inline-flex;align-items:center;gap:8px;transition:transform .3s var(--ease)}
+.f-close:active{transform:scale(.97)}
+.f-panel{background:var(--bone);min-height:44svh;padding:28px var(--pad) 48px}
+.crumbs ol{list-style:none;margin:0 0 22px;padding:0;display:flex;flex-wrap:wrap;gap:4px 8px;font-size:12px;color:var(--mute)}
+.crumbs li+li::before{content:"/";margin-right:8px}
+.f-brand{margin:0 0 8px}
+.f-title{margin:0;font-size:clamp(44px,5.4vw,92px);overflow-wrap:anywhere}
+.f-price{margin:18px 0 0;font-size:24px;font-weight:600}
+.f-note{margin:10px 0 0;color:var(--accent);font-size:14px;display:flex;align-items:center;gap:8px}
+.f-note::before{content:"";width:7px;height:7px;background:currentColor;border-radius:50%}
+.f-actions{display:flex;flex-direction:column;gap:10px;margin:28px 0 34px}
+.f-actions .btn{width:100%}
+.acc{border-top:1px solid var(--line)}
+.acc:last-child{border-bottom:1px solid var(--line)}
+.acc h3{margin:0}
+.acc-btn{width:100%;min-height:56px;display:flex;justify-content:space-between;align-items:center;border:0;background:none;padding:0;cursor:pointer;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.acc-btn i{font-style:normal;font-size:18px;transition:transform .4s var(--ease)}
+.acc-btn[aria-expanded="true"] i{transform:rotate(45deg)}
+.acc-body{padding:0 0 22px}
+.acc-body p{margin:0;max-width:60ch}
+@media (min-width:900px){
+  .f-scroll{display:grid;grid-template-columns:58fr 42fr}
+  .f-stage{position:sticky;top:0;height:100svh}
+  .f-imgbox{inset:9% 12% 12%}
+  .f-nav{bottom:22px}
+  .f-panel{min-height:100svh;padding:clamp(72px,9vh,110px) clamp(28px,3.5vw,64px) 56px;border-left:1px solid var(--line)}
+  .f-close{top:18px;right:18px}
+}
+.flyer{position:fixed;z-index:200;pointer-events:none;object-fit:contain;transform-origin:0 0;margin:0}
+
+/* ───────── Moviment reduït ───────── */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important;transition-delay:0s!important;scroll-behavior:auto!important}
+  .hs{height:auto!important}
+  .hs-sticky{position:relative;height:auto;overflow:visible}
+  .hs-track{transform:none!important;width:auto;height:auto;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain}
+  .pn{height:min(78svh,720px);scroll-snap-align:start}
+  .pn-img{transform:none!important}
+  .hs-bar{display:none}
+  .card{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#colleccio">Salta a la col·lecció</a>
+
+<header class="hdr" id="hdr">
+  <nav aria-label="Seccions"><a href="#destacats">Destacats</a><a href="#colleccio">Col·lecció</a><a href="#resum">Resum</a></nav>
+  <a class="logo" href="#top" aria-label="Sòl, inici">SÒL</a>
+  <div class="hdr-r"><span class="hdr-total" id="hdrTotal"></span><a class="hdr-count" id="hdrCount" href="#colleccio"></a></div>
+</header>
+
+<main id="top">
+  <section class="hero" id="hero" aria-label="Desig principal"></section>
+
+  <section class="hs" id="destacats" aria-labelledby="dTitle">
+    <div class="hs-sticky" id="hsSticky">
+      <div class="hs-track" id="hsTrack"></div>
+      <div class="hs-bar" aria-hidden="true"><i id="hsBar"></i></div>
+    </div>
+  </section>
+
+  <section class="col" id="colleccio" aria-labelledby="cTitle">
+    <h2 class="col-title d" id="cTitle">Col·lecció<sup id="cCount"></sup></h2>
+    <div class="col-bar">
+      <div class="tabs" id="tabs" aria-label="Categories"><span class="tab-ind" id="tabInd" aria-hidden="true"></span></div>
+      <label class="sort">Ordena
+        <select id="sort">
+          <option value="rec">Recomanat</option>
+          <option value="asc">Preu ascendent</option>
+          <option value="desc">Preu descendent</option>
+        </select>
+      </label>
+    </div>
+    <ul class="grid" id="grid"></ul>
+    <p class="vh" aria-live="polite" id="live"></p>
+  </section>
+
+  <section class="sum" id="resum" aria-labelledby="sTitle"></section>
+</main>
+
+<footer class="ftr" id="ftr"></footer>
+
+<div class="ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="fTitle" hidden>
+  <div class="f-scroll" id="fScroll">
+    <div class="f-stage" id="fStage">
+      <div class="f-bg stage"><span class="f-word d" aria-hidden="true"></span></div>
+      <div class="f-bg stage"><span class="f-word d" aria-hidden="true"></span></div>
+      <div class="f-imgbox"><img class="f-img prod" alt=""><img class="f-img prod" alt=""></div>
+      <div class="f-nav">
+        <button type="button" id="fPrev" aria-label="Producte anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M10 3 5 8l5 5"/></svg></button>
+        <span class="f-count" id="fCount" aria-live="polite"></span>
+        <button type="button" id="fNext" aria-label="Producte següent"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="m6 3 5 5-5 5"/></svg></button>
+      </div>
+    </div>
+    <div class="f-panel" id="fPanel"><div id="fContent"></div></div>
+  </div>
+  <button type="button" class="f-close" id="fClose">Tancar <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 1l10 10M11 1 1 11"/></svg></button>
+</div>
+
+<noscript><p style="padding:100px 20px">Sòl necessita JavaScript per mostrar el catàleg.</p></noscript>
+
+<script>
+/* ═══════════════ DADES — edita aquí ═══════════════
+   Un producte per línia. El primer de la llista és el del hero.
+   Camps: id, name, word (paraula gegant), brand, store, cat, price, tint (to pedra del fons), img (PNG/WebP retallat),
+          url (només https), lead (opcional), desc, spec:[[clau, valor]], note (avís d'estoc, opcional)            */
+const UPDATED = '2026-12-14';
+const PRODUCTS = [
+  { id:'citizen-bm7631', name:'Citizen Active Sport BM7631-52L', word:'Solar', brand:'Citizen', store:'Citizen', cat:'Rellotges', price:189, tint:'#d8dbdb', img:'img/citizen-bm7631-52l.webp', url:'https://citizen.es/colecciones/of-collection/bm7631-01e/bm7631-52l/', lead:'Eco-Drive E111 amb reserva de marxa de 6 mesos.', desc:"Rellotge Eco-Drive amb calibre E111 i reserva de marxa de 6 mesos. Caixa d'acer de 41 mm i 9,7 mm de gruix, braçalet d'acer amb doble polsador, esfera blava luminosa i vidre mineral. Hermètic fins a 10 bar.", spec:[['Calibre','Eco-Drive E111'],['Reserva de marxa','6 mesos'],['Caixa','Acer, 41 mm'],['Gruix','9,7 mm'],['Hermeticitat','10 bar'],['Braçalet','Acer, doble polsador'],['Esfera','Blava, luminosa'],['Vidre','Mineral'],['Pes','129 g']], note:'Sense existències a la web oficial' },
+  { id:'zara-9598-329', name:'Jersei coll cremallera cotó i llana', word:'Vigoré', brand:'Zara', store:'Zara', cat:'Roba', price:39.95, tint:'#d9d9cb', img:'img/zara-9598-329.webp', url:'https://www.zara.com/es/es/jersey-cuello-cremallera-algodon---lana-p09598329.html?v1=561140571&v2=2432265', desc:'Jersei de punt de cotó i llana en verd vigoré, regular fit, amb coll perkins i cremallera.', spec:[['Color','Verd vigoré'],['Patró','Regular fit'],['Coll','Perkins amb cremallera'],['Composició','67 % cotó, 33 % llana'],['Referència','9598/329']] },
+  { id:'zara-0526-412', name:'Jaqueta rib', word:'Rib', brand:'Zara', store:'Zara', cat:'Roba', price:39.95, tint:'#d6d8d8', img:'img/zara-0526-412.webp', url:'https://www.zara.com/es/es/chaqueta-rib-regular-fit-p00526412.html?v1=605237848&v2=2432265', desc:'Jaqueta de cotó en marí, regular fit, amb cremallera de doble direcció.', spec:[['Color','Marí'],['Patró','Regular fit'],['Material','Cotó'],['Tancament','Cremallera de doble direcció'],['Referència','0526/412']] },
+  { id:'zara-6674-347', name:'Jersei coll cremallera', word:'Xocolata', brand:'Zara', store:'Zara', cat:'Roba', price:39.95, tint:'#e2d8cb', img:'img/zara-6674-347.webp', url:'https://www.zara.com/es/es/jersey-regular-fit-cuello-cremallera-p06674347.html?v1=550334871&v2=2432265', desc:'Jersei de fil de cotó en color xocolata, amb coll de cremallera.', spec:[['Color','Xocolata'],['Material','Fil de cotó'],['Coll','Amb cremallera'],['Referència','6674/347']], note:'Poques unitats' },
+  { id:'zara-4048-435', name:'Texans baggy fit brodats', word:'Índigo', brand:'Zara', store:'Zara', cat:'Roba', price:39.95, tint:'#d2d5d8', img:'img/zara-4048-435.webp', url:'https://www.zara.com/es/es/jeans-baggy-fit-bordado-p04048435.html?v1=605316059&v2=2432131', desc:'Texans baggy fit en índigo, de denim cru rígid, amb text brodat a la part de darrere.', spec:[['Color','Índigo'],['Patró','Baggy fit'],['Teixit','Denim cru rígid'],['Detall','Text brodat al darrere'],['Referència','4048/435']] },
+  { id:'zara-0774-360', name:'Texans straight fit', word:'Straight', brand:'Zara', store:'Zara', cat:'Roba', price:29.95, tint:'#e0ddd5', img:'img/zara-0774-360.webp', url:'https://www.zara.com/es/es/jeans-straight-fit-p00774360.html?v1=605259821&v2=2432131', desc:'Texans straight fit en blau rentat, amb cama recta i tir mitjà.', spec:[['Color','Blau rentat'],['Patró','Straight fit'],['Cama','Recta'],['Tir','Mitjà'],['Referència','0774/360']] },
+];
+/* ═══════════════ fi de les dades ═══════════════ */
+
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const EASE = 'cubic-bezier(.2,.8,.2,1)';
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+let reduced = RM.matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const pad2 = n => String(n).padStart(2, '0');
+const fmtEUR = new Intl.NumberFormat('ca-ES', { style:'currency', currency:'EUR', minimumFractionDigits:2, maximumFractionDigits:2 });
+const money = n => fmtEUR.format(n);
+const fmtPct = new Intl.NumberFormat('ca-ES', { style:'percent', minimumFractionDigits:1, maximumFractionDigits:1 });
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const safeUrl = u => { try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch { return ''; } };
+const safeImg = u => { u = String(u || '').trim(); if (/^https:\/\//i.test(u)) return safeUrl(u); if (!u || /^[a-z][a-z0-9+.-]*:/i.test(u) || u.startsWith('//')) return ''; return u; };
+const safeColor = c => /^#[0-9a-f]{3,8}$/i.test(String(c)) ? c : '#e3dfd7';
+
+const P = PRODUCTS.map((p, i) => ({ ...p, i, price: Number(p.price) || 0, url: safeUrl(p.url), img: safeImg(p.img), tint: safeColor(p.tint),
+  spec: Array.isArray(p.spec) ? p.spec : [], word: String(p.word || p.brand || '') }));
+const N = P.length;
+const byId = id => P.find(p => p.id === id);
+const total = P.reduce((s, p) => s + p.price, 0);
+const cats = [...new Set(P.map(p => p.cat))];
+const catCount = c => P.filter(p => p.cat === c).length;
+
+/* Silueta de reserva (si la imatge no existeix): genèrica, sense marques */
+const INKS = [['xocolata','#4b3528'],['marí','#252f45'],['índigo','#2b3552'],['verd','#5d6a4f'],['rentat','#6f87a4'],['blava','#2e4775'],['blau','#3d5680']];
+const inkOf = p => { const s = p.spec.map(r => r[1]).join(' ').toLowerCase(); const m = INKS.find(([k]) => s.includes(k)); return m ? m[1] : '#3a3936'; };
+const silCache = new Map();
+function sil(p) {
+  if (silCache.has(p.id)) return silCache.get(p.id);
+  const k = (p.cat + ' ' + p.name).toLowerCase(), c = inkOf(p);
+  let body;
+  if (/rellotge|watch/.test(k)) {
+    const ticks = Array.from({ length: 12 }, (_, i) => `<rect x="148" y="142" width="4" height="${i % 3 ? 8 : 14}" fill="#e9ecef" transform="rotate(${i * 30} 150 200)"/>`).join('');
+    body = `<path d="M116 0h68l-5 128h-58z" fill="#8a8d90"/><path d="M121 272h58l5 128h-68z" fill="#8a8d90"/>`
+      + Array.from({ length: 7 }, (_, i) => `<path d="M118 ${14 + i * 16}h64M121 ${292 + i * 16}h58" stroke="#6d7073" stroke-width="2"/>`).join('')
+      + `<rect x="226" y="188" width="16" height="24" rx="3" fill="#7d8083"/><circle cx="150" cy="200" r="80" fill="#9ea1a4"/><circle cx="150" cy="200" r="68" fill="${c}"/>${ticks}`
+      + `<path d="M150 200 150 150" stroke="#e9ecef" stroke-width="5" stroke-linecap="round"/><path d="M150 200 186 222" stroke="#e9ecef" stroke-width="5" stroke-linecap="round"/><circle cx="150" cy="200" r="5" fill="#e9ecef"/>`;
+  } else if (/texans|jeans|pantal/.test(k)) {
+    const baggy = /baggy/.test(k);
+    body = baggy ? `<path d="M78 22h144l30 368h-92l-8-250h-4l-8 250H48z" fill="${c}"/>` : `<path d="M82 22h136l14 368h-70l-10-250h-4l-10 250H68z" fill="${c}"/>`;
+    body += `<rect x="${baggy ? 78 : 82}" y="22" width="${baggy ? 144 : 136}" height="22" fill="rgb(0 0 0 / .18)"/><path d="M150 44v80" stroke="rgb(255 255 255 / .25)" stroke-width="2"/>`;
+  } else {
+    const jacket = /jaqueta|jacket|abric/.test(k);
+    body = `<path d="M96 66 60 82 22 300l34 10 30-148 2 220h124l2-220 30 148 34-10-38-218-36-16q-54 26-108 0z" fill="${c}"/>`
+      + `<path d="M112 38h76l16 28q-54 30-108 0z" fill="${c}" stroke="rgb(0 0 0 / .2)" stroke-width="2"/><rect x="88" y="364" width="124" height="18" fill="rgb(0 0 0 / .16)"/>`
+      + `<path d="M150 40v${jacket ? 342 : 100}" stroke="rgb(255 255 255 / .45)" stroke-width="2.5"/>`
+      + (jacket ? `<path d="M104 250h28M168 250h28" stroke="rgb(0 0 0 / .3)" stroke-width="3"/>` : '');
+  }
+  const uri = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="400" viewBox="0 0 300 400">${body}</svg>`);
+  silCache.set(p.id, uri);
+  return uri;
+}
+const srcOf = p => p.img || sil(p);
+const img = (p, cls, extra = '') => `<img class="prod ${cls}" src="${esc(srcOf(p))}" data-pid="${esc(p.id)}" alt="${esc(p.name)}" decoding="async" ${extra}>`;
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t instanceof HTMLImageElement && t.dataset.pid && !t.dataset.fb) { t.dataset.fb = '1'; t.src = sil(byId(t.dataset.pid)); }
+}, true);
+const buyBtn = (p, cls = 'btn') => p.url
+  ? `<a class="${cls}" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Comprar a ${esc(p.store)} <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 10 10 4M5 4h5v5"/></svg><span class="vh">(s'obre en una pestanya nova)</span></a>`
+  : `<span class="${cls}" aria-disabled="true">Enllaç no disponible</span>`;
+const specTable = (rows, n = rows.length) => `<table class="spec"><tbody>${rows.slice(0, n).map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+
+/* ───── 1. Capçalera ───── */
+$('#hdrTotal').textContent = money(total);
+$('#hdrCount').textContent = `Desitjos (${N})`;
+
+/* ───── 2. Hero ───── */
+const H0 = P[0];
+const heroEl = $('#hero');
+if (H0) {
+  const letters = [...String(H0.brand).toUpperCase()].map((ch, i) => `<i style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</i>`).join('');
+  heroEl.innerHTML = `
+    <div class="hero-info">
+      <span class="hero-idx">${pad2(1)} / ${pad2(N)}</span>
+      <h1 class="hero-name d">${esc(H0.name)}</h1>
+      ${H0.lead ? `<p class="hero-lead">${esc(H0.lead)}</p>` : ''}
+      <span class="hero-price">${money(H0.price)}</span>
+      <div class="hero-btns"><button type="button" class="btn btn-solid" data-open="0" data-origin="hero">Veure la fitxa</button>${buyBtn(H0)}</div>
+    </div>
+    <button type="button" class="hero-media" data-open="0" data-origin="hero" aria-label="Veure la fitxa: ${esc(H0.name)}">${img(H0, 'hero-img', 'fetchpriority="high"')}</button>
+    <p class="hero-word d" aria-hidden="true"><span id="heroWord">${letters}</span></p>
+    <div class="hero-specs"><span class="eyebrow">Especificacions</span>${specTable(H0.spec, 5)}</div>`;
+}
+const heroWord = $('#heroWord');
+function fitWord(el) {
+  if (!el) return;
+  const box = el.parentElement;
+  el.style.fontSize = '100px';
+  const w = el.getBoundingClientRect().width;
+  if (w) el.style.fontSize = (100 * box.clientWidth / w * 0.992).toFixed(2) + 'px';
+}
+const fitHero = () => { fitWord(heroWord); fitWord(document.getElementById('fWord')); };
+
+/* ───── 3. Destacats ───── */
+const feat = P.slice(1);
+$('#hsTrack').innerHTML = `
+  <div class="pn pn-intro">
+    <span class="eyebrow">Selecció · ${pad2(feat.length)} peces</span>
+    <div><h2 class="d" id="dTitle">Destacats</h2><p>${esc(feat.map(p => p.name).slice(0, 3).join(' · '))}${feat.length > 3 ? ' · …' : ''}</p></div>
+  </div>
+  ${feat.map(p => `
+  <button type="button" class="pn stage" style="--t:${p.tint}" data-open="${p.i}" data-origin="panel" aria-label="${esc(p.name)}, ${esc(money(p.price))}. Veure la fitxa">
+    <span class="pn-top"><span class="pn-num">${pad2(p.i + 1)}</span><span class="pn-cat">${esc(p.cat)}</span></span>
+    <span class="pn-word d" style="--len:${Math.max(3, [...p.word].length)}" aria-hidden="true">${esc(p.word)}</span>
+    <span class="pn-img">${img(p, 'pn-pic', 'loading="lazy"')}</span>
+    <span class="pn-bot"><span class="pn-name">${esc(p.name)}<small>${esc(p.brand)}</small></span><span class="pn-price d">${money(p.price)}</span></span>
+  </button>`).join('')}`;
+const hs = { sec: $('#destacats'), sticky: $('#hsSticky'), track: $('#hsTrack'), bar: $('#hsBar'), panels: [], wraps: [], centers: [], dist: 0, top: 0, vw: 0 };
+hs.panels = $$('.pn', hs.track);
+hs.wraps = hs.panels.map(el => el.querySelector('.pn-img'));
+function measureHS() {
+  if (reduced) { hs.sec.style.height = ''; hs.track.style.transform = ''; hs.wraps.forEach(w => w && (w.style.transform = '')); return; }
+  hs.vw = document.documentElement.clientWidth;
+  hs.dist = Math.max(0, hs.track.scrollWidth - hs.vw);
+  hs.sec.style.height = (hs.dist + hs.sticky.offsetHeight) + 'px';
+  hs.top = hs.sec.getBoundingClientRect().top + scrollY;
+  hs.centers = hs.panels.map(el => el.offsetLeft + el.offsetWidth / 2);
+}
+function frame() {
+  ticking = false;
+  if (reduced) return;
+  const p = clamp((scrollY - hs.top) / (hs.dist || 1), 0, 1);
+  const x = -p * hs.dist;
+  hs.track.style.transform = `translate3d(${x.toFixed(1)}px,0,0)`;
+  hs.bar.style.transform = `scaleX(${p.toFixed(4)})`;
+  hs.wraps.forEach((w, i) => {
+    if (!w) return;
+    const d = clamp((hs.centers[i] + x - hs.vw / 2) / hs.vw, -1, 1);
+    w.style.transform = `translate3d(${(-d * 44).toFixed(1)}px,${(Math.abs(d) * 12).toFixed(1)}px,0) rotate(${(-d * 7).toFixed(2)}deg)`;
+  });
+}
+let ticking = false;
+const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+addEventListener('scroll', onScroll, { passive: true });
+
+/* ───── 4. Col·lecció ───── */
+const state = { cat: 'all', sort: 'rec' };
+const tabsEl = $('#tabs'), tabInd = $('#tabInd'), grid = $('#grid');
+tabsEl.insertAdjacentHTML('beforeend', [['all', 'Tot', N], ...cats.map(c => [c, c, catCount(c)])]
+  .map(([v, l, n]) => `<button type="button" class="tab" data-cat="${esc(v)}" aria-pressed="${v === 'all'}">${esc(l)}<sup>${n}</sup></button>`).join(''));
+function moveInd() {
+  const t = $('.tab[aria-pressed="true"]', tabsEl); if (!t) return;
+  tabInd.style.transform = `translateX(${t.offsetLeft}px) scaleX(${t.offsetWidth})`;
+}
+function listed() {
+  const a = P.filter(p => state.cat === 'all' || p.cat === state.cat);
+  if (state.sort === 'asc') a.sort((x, y) => x.price - y.price || x.i - y.i);
+  if (state.sort === 'desc') a.sort((x, y) => y.price - x.price || x.i - y.i);
+  return a;
+}
+let io;
+function renderGrid() {
+  const a = listed();
+  $('#cCount').textContent = a.length;
+  grid.innerHTML = a.map(p => `
+    <li class="card">
+      <button type="button" class="card-btn" data-open="${p.i}" data-origin="grid" aria-label="${esc(p.name)}, ${esc(p.brand)}, ${esc(money(p.price))}${p.note ? '. ' + esc(p.note) : ''}. Veure la fitxa">
+        <span class="card-media stage" style="--t:${p.tint}">${img(p, 'card-img', 'loading="lazy"')}${p.note ? `<span class="tag">${esc(p.note)}</span>` : ''}<span class="card-bar" aria-hidden="true">Veure la fitxa</span></span>
+        <span class="card-meta" aria-hidden="true"><span class="card-name">${esc(p.name)}</span><span class="card-brand">${esc(p.brand)}</span><span class="card-price">${money(p.price)}</span></span>
+      </button>
+    </li>`).join('');
+  $('#live').textContent = `${a.length} productes`;
+  if (reduced || !io) { $$('.card', grid).forEach(c => c.classList.add('in')); return; }
+  $$('.card', grid).forEach(c => io.observe(c));
+}
+tabsEl.addEventListener('click', e => {
+  const b = e.target.closest('.tab'); if (!b) return;
+  $$('.tab', tabsEl).forEach(t => t.setAttribute('aria-pressed', String(t === b)));
+  state.cat = b.dataset.cat; moveInd(); renderGrid();
+});
+$('#sort').addEventListener('change', e => { state.sort = e.target.value; renderGrid(); });
+
+/* ───── 5. Resum ───── */
+const max = P.reduce((m, p) => (p.price > m.price ? p : m), P[0] || { price: 0 });
+$('#resum').innerHTML = `
+  <span class="eyebrow">Resum</span>
+  <h2 class="vh" id="sTitle">Resum de la llista</h2>
+  <div class="figs" style="margin-top:20px">
+    <div class="fig"><span class="eyebrow">Total de la llista</span><b class="d">${money(total)}</b><p>${N} desitjos · preus oficials</p></div>
+    <div class="fig"><span class="eyebrow">Peces</span><b class="d">${pad2(N)}</b><p>${cats.map(c => `${esc(c)} ${catCount(c)}`).join(' · ')}</p></div>
+    <div class="fig"><span class="eyebrow">Desig més car</span><b class="d">${money(max.price)}</b><p>${esc(max.name)} · ${fmtPct.format(total ? max.price / total : 0)} del total</p></div>
+  </div>
+  <div class="euro">
+    <h2 class="d">On va cada euro</h2>
+    <ul class="bars" id="bars">${P.map((p, i) => `
+      <li class="${p === max ? 'max' : ''}">
+        <span>${esc(p.name)}</span>
+        <span class="tr" aria-hidden="true"><span class="fill" style="--s:${max.price ? (p.price / max.price).toFixed(4) : 0};--d:${i * 70}ms"></span></span>
+        <span class="v">${money(p.price)}<small>${fmtPct.format(total ? p.price / total : 0)}</small></span>
+      </li>`).join('')}</ul>
+  </div>`;
+
+/* ───── 6. Peu ───── */
+const stores = [...new Map(P.filter(p => p.url).map(p => [p.store, new URL(p.url).origin])).entries()];
+const upd = new Date(UPDATED + 'T12:00:00');
+$('#ftr').innerHTML = `
+  <div class="fcols">
+    <div><h3>Sòl</h3><p>Catàleg personal de desitjos. Aquí no es ven res: cada peça enllaça a la seva botiga oficial.</p></div>
+    <div><h3>Botigues</h3><ul>${stores.map(([s, o]) => `<li><a href="${esc(o)}" target="_blank" rel="noopener noreferrer">${esc(s)}</a></li>`).join('')}</ul></div>
+    <div><h3>Col·leccions</h3><ul>${cats.map(c => `<li><button type="button" data-goto-cat="${esc(c)}">${esc(c)} (${catCount(c)})</button></li>`).join('')}</ul></div>
+    <div><h3>Actualitzat</h3><p><time datetime="${esc(UPDATED)}">${isNaN(upd) ? esc(UPDATED) : upd.toLocaleDateString('ca-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p></div>
+  </div>
+  <div class="fword-wrap" aria-hidden="true"><p class="fword d"><span id="fWord">Sòl</span></p></div>`;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-goto-cat]'); if (!b) return;
+  const t = $(`.tab[data-cat="${CSS.escape(b.dataset.gotoCat)}"]`, tabsEl); t && t.click();
+  $('#colleccio').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+});
+
+/* ───── Aparicions en entrar a pantalla ───── */
+if ('IntersectionObserver' in window) {
+  io = new IntersectionObserver(entries => {
+    let k = 0;
+    entries.filter(en => en.isIntersecting).forEach(en => {
+      const el = en.target;
+      if (el.classList.contains('card')) el.style.setProperty('--d', (k++ * 80) + 'ms');
+      el.classList.add('in'); io.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: .12 });
+  io.observe($('#bars'));
+} else $('#bars').classList.add('in');
+renderGrid();
+
+/* ═══════════════ 7. Fitxa + FLIP ═══════════════ */
+const ficha = $('#ficha'), fScroll = $('#fScroll'), fPanel = $('#fPanel'), fContent = $('#fContent'), fCount = $('#fCount'), fStage = $('#fStage');
+const layers = $$('.f-bg', ficha), slots = $$('.f-img', ficha);
+const page = [$('#hdr'), $('main'), $('#ftr'), $('.skip')];
+const F = { open: false, busy: false, idx: 0, origin: null, layer: 0, slot: 0, lastFocus: null, hidden: null };
+const dur = ms => (reduced ? 0 : ms);
+
+function contentRect(el) {
+  const r = el.getBoundingClientRect();
+  const nw = el.naturalWidth || r.width, nh = el.naturalHeight || r.height;
+  const s = Math.min(r.width / nw, r.height / nh) || 1;
+  const w = nw * s, h = nh * s;
+  const [px, py] = getComputedStyle(el).objectPosition.split(' ').map(v => (v.endsWith('%') ? parseFloat(v) / 100 : .5));
+  return { left: r.left + (r.width - w) * px, top: r.top + (r.height - h) * (isNaN(py) ? .5 : py), width: w, height: h };
+}
+const inView = el => { if (!el || !el.isConnected || !el.offsetParent) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.right > 0 && r.top < innerHeight && r.left < innerWidth; };
+const ready = el => (el.complete && el.naturalWidth ? Promise.resolve() : new Promise(res => { const d = () => res(); el.addEventListener('load', d, { once: true }); el.addEventListener('error', d, { once: true }); setTimeout(d, 900); })).then(() => (el.decode ? el.decode().catch(() => {}) : 0));
+
+function fly(fromRect, toRect, src, ms) {
+  const f = document.createElement('img');
+  f.className = 'flyer prod'; f.src = src; f.alt = '';
+  Object.assign(f.style, { left: toRect.left + 'px', top: toRect.top + 'px', width: toRect.width + 'px', height: toRect.height + 'px' });
+  document.body.appendChild(f);
+  const s = fromRect.width / toRect.width || 1;
+  const a = f.animate([
+    { transform: `translate(${fromRect.left - toRect.left}px,${fromRect.top - toRect.top}px) scale(${s})` },
+    { transform: 'none' }], { duration: ms, easing: EASE });
+  return a.finished.catch(() => {}).then(() => f);
+}
+function setLayer(L, p) {
+  L.style.setProperty('--t', p.tint);
+  const w = L.firstElementChild; w.textContent = p.word; w.style.setProperty('--len', Math.max(3, [...p.word].length));
+}
+function fill(p) {
+  fCount.textContent = `${pad2(p.i + 1)} / ${pad2(N)}`;
+  fContent.innerHTML = `
+    <nav class="crumbs" aria-label="Ruta"><ol><li>Sòl</li><li>Col·lecció</li><li>${esc(p.cat)}</li><li aria-current="page">${esc(p.name)}</li></ol></nav>
+    <p class="f-brand eyebrow">${esc(p.brand)}</p>
+    <h2 class="f-title d" id="fTitle">${esc(p.name)}</h2>
+    <p class="f-price">${money(p.price)}</p>
+    ${p.note ? `<p class="f-note">${esc(p.note)}</p>` : ''}
+    <div class="f-actions">${buyBtn(p, 'btn btn-solid')}<button type="button" class="btn" data-back>Tornar a la col·lecció</button></div>
+    <div class="acc"><h3><button type="button" class="acc-btn" aria-expanded="true" aria-controls="accD">Descripció<i aria-hidden="true">+</i></button></h3><div class="acc-body" id="accD"><p>${esc(p.desc)}</p></div></div>
+    <div class="acc"><h3><button type="button" class="acc-btn" aria-expanded="false" aria-controls="accS">Característiques<i aria-hidden="true">+</i></button></h3><div class="acc-body" id="accS" hidden>${specTable(p.spec)}</div></div>`;
+}
+function lockPage(on) {
+  document.documentElement.style.overflow = on ? 'hidden' : '';
+  page.forEach(el => el && (el.inert = on));
+}
+function findSource(id) {
+  const sel = `img[data-pid="${CSS.escape(id)}"]`;
+  const scopes = { hero: '#hero', grid: '#grid', panel: '#hsTrack' };
+  const order = [F.origin, 'grid', 'hero', 'panel'].filter((v, i, a) => v && a.indexOf(v) === i);
+  for (const o of order) { const el = $(`${scopes[o]} ${sel}`); if (inView(el)) return el; }
+  return null;
+}
+
+async function openFicha(i, srcImg, origin) {
+  if (F.open || F.busy || !P[i]) return;
+  F.busy = true; F.open = true; F.idx = i; F.origin = origin; F.lastFocus = document.activeElement;
+  const p = P[i];
+  const L = layers[F.layer], T = slots[F.slot];
+  layers.forEach(l => l.classList.toggle('on', l === L)); slots.forEach(s => s.classList.toggle('on', s === T));
+  setLayer(L, p); fill(p);
+  T.src = (srcImg && srcImg.currentSrc) || srcOf(p); T.alt = p.name; T.dataset.pid = p.id; delete T.dataset.fb;
+  T.style.opacity = '0';
+  fScroll.scrollTop = 0;
+  ficha.hidden = false; lockPage(true);
+  await ready(T);
+  const D = dur(720);
+  L.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D * .8, easing: EASE });
+  fPanel.animate([{ opacity: 0, transform: 'translateX(28px)' }, { opacity: 1, transform: 'none' }], { duration: D, easing: EASE, delay: D * .15, fill: 'backwards' });
+  $('#fClose').focus({ preventScroll: true });
+  if (srcImg && inView(srcImg) && D) {
+    const from = contentRect(srcImg), to = contentRect(T);
+    srcImg.style.opacity = '0'; F.hidden = srcImg;
+    const f = await fly(from, to, T.src, D);
+    T.style.opacity = ''; f.remove();
+  } else {
+    T.style.opacity = '';
+    T.animate([{ opacity: 0, transform: 'scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: D, easing: EASE });
+    await new Promise(r => setTimeout(r, D));
+  }
+  F.busy = false;
+}
+
+async function closeFicha(then) {
+  if (!F.open || F.busy) return;
+  F.busy = true;
+  const p = P[F.idx], T = slots[F.slot], L = layers[F.layer];
+  const src = findSource(p.id);
+  if (F.hidden && F.hidden !== src) F.hidden.style.opacity = '';
+  const D = dur(640);
+  const fades = [
+    L.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D, easing: EASE, fill: 'forwards' }),
+    fPanel.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(28px)' }], { duration: D * .7, easing: EASE, fill: 'forwards' }),
+    $('#fClose').animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .5, fill: 'forwards' })];
+  if (src && D) {
+    const from = contentRect(T), to = contentRect(src);
+    src.style.opacity = '0'; T.style.opacity = '0';
+    const f = await fly(from, to, T.currentSrc || T.src, D);
+    src.style.opacity = ''; f.remove();
+  } else {
+    fades.push(T.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D * .6, fill: 'forwards' }));
+    await Promise.all(fades.map(a => a.finished.catch(() => {})));
+  }
+  ficha.hidden = true;
+  ficha.getAnimations({ subtree: true }).forEach(a => a.cancel());
+  T.style.opacity = ''; F.hidden = null;
+  lockPage(false);
+  F.open = false; F.busy = false;
+  const back = $(`[data-origin="${CSS.escape(F.origin || '')}"][data-open="${F.idx}"]`);
+  (back || F.lastFocus)?.focus?.({ preventScroll: true });
+  if (then) then();
+}
+
+async function go(dir) {
+  if (!F.open || F.busy) return;
+  F.busy = true;
+  const ni = (F.idx + dir + N) % N, p = P[ni];
+  const curS = slots[F.slot], nxtS = slots[1 - F.slot], curL = layers[F.layer], nxtL = layers[1 - F.layer];
+  nxtS.src = srcOf(p); nxtS.alt = p.name; nxtS.dataset.pid = p.id; delete nxtS.dataset.fb;
+  await ready(nxtS);
+  if (F.hidden) { F.hidden.style.opacity = ''; F.hidden = null; }
+  setLayer(nxtL, p);
+  curL.classList.remove('on'); nxtL.classList.add('on');
+  curS.classList.remove('on'); nxtS.classList.add('on');
+  const D = dur(620);
+  const anims = [
+    nxtL.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D, easing: EASE }),
+    curL.animate([{ opacity: 1 }, { opacity: 0 }], { duration: D, easing: EASE }),
+    curS.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateX(${-dir * 38}%)` }], { duration: D * .75, easing: EASE }),
+    nxtS.animate([{ opacity: 0, transform: `translateX(${dir * 38}%)` }, { opacity: 1, transform: 'none' }], { duration: D, easing: EASE }),
+  ];
+  fill(p);
+  fContent.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: D * .8, easing: EASE });
+  F.idx = ni; F.slot = 1 - F.slot; F.layer = 1 - F.layer;
+  await Promise.all(anims.map(a => a.finished.catch(() => {})));
+  F.busy = false;
+}
+
+/* Esdeveniments */
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]');
+  if (o && !F.open) {
+    const i = +o.dataset.open, origin = o.dataset.origin;
+    let src = o.querySelector('img[data-pid]');
+    if (!src && origin === 'hero') src = $('#hero img[data-pid]');
+    openFicha(i, src, origin);
+  }
+});
+$('#fClose').addEventListener('click', () => closeFicha());
+$('#fPrev').addEventListener('click', () => go(-1));
+$('#fNext').addEventListener('click', () => go(1));
+fContent.addEventListener('click', e => {
+  if (e.target.closest('[data-back]')) {
+    const fromGrid = F.origin === 'grid';
+    closeFicha(fromGrid ? null : () => $('#colleccio').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }));
+    return;
+  }
+  const b = e.target.closest('.acc-btn'); if (!b) return;
+  const open = b.getAttribute('aria-expanded') !== 'true';
+  b.setAttribute('aria-expanded', String(open));
+  const body = $('#' + b.getAttribute('aria-controls'));
+  body.hidden = !open;
+  if (open) body.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: dur(420), easing: EASE });
+});
+document.addEventListener('keydown', e => {
+  if (!F.open) return;
+  if (e.key === 'Escape') { e.preventDefault(); closeFicha(); }
+  else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  else if (e.key === 'Tab') {
+    const f = $$('a[href],button:not([disabled]),select,[tabindex]:not([tabindex="-1"])', ficha).filter(el => el.offsetParent !== null);
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !ficha.contains(document.activeElement))) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && (document.activeElement === last || !ficha.contains(document.activeElement))) { e.preventDefault(); first.focus(); }
+  }
+});
+let tx = 0, ty = 0;
+fStage.addEventListener('touchstart', e => { const t = e.changedTouches[0]; tx = t.clientX; ty = t.clientY; }, { passive: true });
+fStage.addEventListener('touchend', e => {
+  const t = e.changedTouches[0], dx = t.clientX - tx, dy = t.clientY - ty;
+  if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) go(dx < 0 ? 1 : -1);
+}, { passive: true });
+
+/* ───── Inici i redimensionat ───── */
+function layout() { fitHero(); moveInd(); measureHS(); frame(); }
+let rz = 0;
+addEventListener('resize', () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); }, { passive: true });
+RM.addEventListener('change', e => { reduced = e.matches; layout(); renderGrid(); });
+const start = () => { layout(); requestAnimationFrame(() => document.body.classList.add('ready')); };
+Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1500))]).then(start);
+addEventListener('load', layout, { once: true });
+})();
+</script>
+</body>
+</html>
