@@ -1,8 +1,0 @@
-Posa aquí les imatges retallades (PNG/WebP amb fons transparent) amb els noms que fa servir index.html:
-- citizen-bm7631-52l.webp
-- zara-9598-329.webp
-- zara-0526-412.webp
-- zara-6674-347.webp
-- zara-4048-435.webp
-- zara-0774-360.webp
-Mentre no hi siguin, la web mostra una silueta genèrica.
